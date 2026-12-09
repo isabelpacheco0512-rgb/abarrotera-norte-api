@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import "dotenv/config";
+import { probarConexion } from "./db/pool.js";
 
 const app = express();
 
@@ -18,6 +19,8 @@ app.get("/", (req, res) => {
 
 // Encender el servidor
 const PORT = process.env.PORT || 3000;
+
 app.listen(PORT, () => {
   console.log(`Servidor corriendo en http://localhost:${PORT}`);
+  probarConexion();
 });
