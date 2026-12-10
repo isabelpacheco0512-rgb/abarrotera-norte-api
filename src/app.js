@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import "dotenv/config";
 import { probarConexion } from "./db/pool.js";
+import { rutaNoEncontrada, manejadorErrores } from "./middlewares/errores.js";
 
 const app = express();
 
@@ -16,6 +17,10 @@ app.get("/", (req, res) => {
     version: "1.0.0"
   });
 });
+
+// Manejo de errores (siempre al final, después de todas las rutas)
+app.use(rutaNoEncontrada);
+app.use(manejadorErrores);
 
 // Encender el servidor
 const PORT = process.env.PORT || 3000;
