@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { verificarToken } from "../middlewares/auth.js";
 import {
   crearPedido,
   obtenerPedido,
@@ -7,6 +8,9 @@ import {
 } from "../controllers/pedidos.controller.js";
 
 const router = Router();
+
+// Todas las rutas de pedidos piden token (solo entra quien inició sesión)
+router.use(verificarToken);
 
 router.post("/", crearPedido);          // POST   /api/v1/pedidos
 router.get("/:id", obtenerPedido);      // GET    /api/v1/pedidos/:id
