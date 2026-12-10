@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Abarrotera del Norte · API</title>
+  <link rel="icon" href="img/favicon.png">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+
+  <!-- 1. Encabezado -->
+  <header class="encabezado">
+    <img class="logo" src="img/logo.png" alt="Logo de Abarrotera del Norte">
+    <span>Abarrotera del Norte</span>
+    <span id="estado" class="estado-api">Revisando...</span>
+  </header>
+
+  <!-- 2. Portada -->
+  <section class="portada">
+    <h1 class="titulo">Servicio web REST</h1>
+    <p class="subtitulo">
+      Catálogo, pedidos e inventario de Abarrotera del Norte, disponibles para cualquier aplicación a través de internet.
+    </p>
+  </section>
+
+  <!-- 3. Cómo usar la API -->
+  <section class="seccion">
+    <h2>¿Cómo usar la API?</h2>
+    <div class="tarjeta">
+      <h3>Dirección base</h3>
+      <p class="codigo">/api/v1</p>
+    </div>
+    <div class="tarjeta">
+      <h3>Formato</h3>
+      <p>Todas las peticiones y respuestas usan JSON.</p>
+    </div>
+    <div class="tarjeta">
+      <h3>Rutas protegidas</h3>
+      <p>Inicia sesión y manda tu token en el encabezado:</p>
+      <p class="codigo">Authorization: Bearer &lt;tu token&gt;</p>
+    </div>
+  </section>
+
+  <!-- 4. Endpoints -->
+  <section class="seccion">
+    <h2>Endpoints</h2>
+    <table class="tabla-endpoints">
+      <thead>
+        <tr>
+          <th>Método</th>
+          <th>Ruta</th>
+          <th>Qué hace</th>
+          <th>Token</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><span class="metodo post">POST</span></td><td>/api/v1/auth/login</td><td>Inicia sesión y devuelve un token</td><td></td></tr>
+        <tr><td><span class="metodo get">GET</span></td><td>/api/v1/categorias</td><td>Lista las categorías</td><td></td></tr>
+        <tr><td><span class="metodo post">POST</span></td><td>/api/v1/categorias</td><td>Crea una categoría</td><td class="protegida">Sí</td></tr>
+        <tr><td><span class="metodo get">GET</span></td><td>/api/v1/productos?categoria={id}</td><td>Lista productos con precio y existencias</td><td></td></tr>
+        <tr><td><span class="metodo get">GET</span></td><td>/api/v1/productos/{id}</td><td>Detalle de un producto</td><td></td></tr>
+        <tr><td><span class="metodo post">POST</span></td><td>/api/v1/productos</td><td>Crea un producto</td><td class="protegida">Sí</td></tr>
+        <tr><td><span class="metodo put">PUT</span></td><td>/api/v1/productos/{id}</td><td>Modifica un producto</td><td class="protegida">Sí</td></tr>
+        <tr><td><span class="metodo delete">DELETE</span></td><td>/api/v1/productos/{id}</td><td>Elimina un producto</td><td class="protegida">Sí</td></tr>
+        <tr><td><span class="metodo post">POST</span></td><td>/api/v1/pedidos</td><td>Crea un pedido y descuenta inventario</td><td class="protegida">Sí</td></tr>
+        <tr><td><span class="metodo get">GET</span></td><td>/api/v1/pedidos/{id}</td><td>Consulta un pedido</td><td class="protegida">Sí</td></tr>
+        <tr><td><span class="metodo put">PUT</span></td><td>/api/v1/pedidos/{id}</td><td>Modifica un pedido no despachado</td><td class="protegida">Sí</td></tr>
+        <tr><td><span class="metodo delete">DELETE</span></td><td>/api/v1/pedidos/{id}</td><td>Cancela el pedido y regresa el inventario</td><td class="protegida">Sí</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 5. Equipo -->
+  <section class="seccion">
+    <h2>Equipo</h2>
+    <div class="equipo">
+      <div class="integrante ana">
+        <h3>Ana Isabel Pacheco Rivera</h3>
+        <p>Estructura del backend y login</p>
+      </div>
+      <div class="integrante raymundo">
+        <h3>Raymundo Carmona Romero</h3>
+        <p>Base de datos y despliegue</p>
+      </div>
+      <div class="integrante jorge">
+        <h3>Jorge Ángel Maya de la Cruz</h3>
+        <p>Catálogo, pruebas y planeación</p>
+      </div>
+      <div class="integrante maren">
+        <h3>Maren Yaretzi Jiménez Pérez</h3>
+        <p>Pedidos, inventario y diseño</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Pie de página -->
+  <footer class="pie">
+    Universidad del Valle de México · Tecnologías de Construcción de Servicios Web · 2026
+  </footer>
+
+  <script src="js/inicio.js"></script>
+</body>
+</html>
