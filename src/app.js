@@ -3,6 +3,7 @@ import cors from "cors";
 import "dotenv/config";
 import { probarConexion } from "./db/pool.js";
 import { rutaNoEncontrada, manejadorErrores } from "./middlewares/errores.js";
+import { verificarToken } from "./middlewares/auth.js";
 
 const app = express();
 
@@ -16,6 +17,11 @@ app.get("/", (req, res) => {
     mensaje: "API de Abarrotera del Norte funcionando",
     version: "1.0.0"
   });
+});
+
+// Ruta protegida de prueba (solo entra quien tenga token)
+app.get("/api/v1/prueba-token", verificarToken, (req, res) => {
+  res.json({ mensaje: "¡Pasaste! Tu token es válido", usuario: req.usuario });
 });
 
 // Manejo de errores (siempre al final, después de todas las rutas)
