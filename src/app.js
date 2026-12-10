@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import "dotenv/config";
+import pedidosRoutes from "./routes/pedidos.js";   
 
 const app = express();
 
@@ -15,6 +16,9 @@ app.get("/", (req, res) => {
     version: "1.0.0"
   });
 });
+
+// Rutas de pedidos (Maren)                        
+app.use("/api/v1/pedidos", pedidosRoutes);         
 
 // Encender el servidor
 const PORT = process.env.PORT || 3000;
