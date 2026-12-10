@@ -1,0 +1,294 @@
+/* =========================================================
+   Estilos de la página de inicio · Abarrotera del Norte
+   Diseño: Maren Yaretzi Jiménez Pérez
+   ========================================================= */
+
+/* ---------- 1. Colores del equipo ---------- */
+:root {
+  --vino: #6C0820;
+  --rosa: #F2AEBC;
+  --rosa-claro: #F2DCDB;
+  --azul: #5A86CB;
+  --lapis: #3D5D91;
+
+  --fondo: #F7F3F3;
+  --blanco: #FFFFFF;
+  --texto: #2B2B33;
+  --texto-suave: #5F5F6B;
+  --borde: #E6DADA;
+}
+
+/* ---------- 2. Base ---------- */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", Roboto, Arial, sans-serif;
+  background: var(--fondo);
+  color: var(--texto);
+  line-height: 1.6;
+}
+
+/* ---------- 3. Encabezado ---------- */
+.encabezado {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 32px;
+  background: var(--vino);
+  color: var(--rosa-claro);
+}
+
+.logo {
+  width: 56px;
+  height: 56px;
+  border: 2px solid var(--rosa-claro);
+  border-radius: 50%;
+}
+
+.encabezado span:not(.estado-api) {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.estado-api {
+  margin-left: auto;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.en-linea {
+  background: var(--azul);
+  color: var(--blanco);
+}
+
+.fuera-de-linea {
+  background: var(--rosa);
+  color: var(--vino);
+}
+
+/* ---------- 4. Portada ---------- */
+.portada {
+  padding: 72px 24px;
+  text-align: center;
+  background: var(--lapis);
+  color: var(--blanco);
+}
+
+.titulo {
+  margin: 0 0 12px;
+  font-size: 2.6rem;
+}
+
+.subtitulo {
+  max-width: 640px;
+  margin: 0 auto;
+  font-size: 1.15rem;
+  color: var(--rosa-claro);
+}
+
+/* ---------- 5. Secciones ---------- */
+.seccion {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 48px 24px 8px;
+}
+
+.seccion h2 {
+  margin: 0 0 24px;
+  color: var(--vino);
+  font-size: 1.7rem;
+}
+
+.seccion h2::after {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 4px;
+  margin-top: 8px;
+  border-radius: 2px;
+  background: var(--azul);
+}
+
+/* Las tarjetas de "¿Cómo usar la API?" van en columnas */
+.seccion:has(> .tarjeta) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+}
+
+.seccion:has(> .tarjeta) h2 {
+  grid-column: 1 / -1;
+  margin-bottom: 4px;
+}
+
+.tarjeta {
+  padding: 20px 22px;
+  background: var(--blanco);
+  border: 1px solid var(--borde);
+  border-top: 4px solid var(--azul);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(61, 93, 145, 0.08);
+}
+
+.tarjeta h3 {
+  margin: 0 0 8px;
+  color: var(--lapis);
+}
+
+.tarjeta p {
+  margin: 0 0 8px;
+}
+
+.codigo {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: #EEF2F9;
+  color: var(--lapis);
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 0.95rem;
+}
+
+/* ---------- 6. Tabla de endpoints ---------- */
+.tabla-endpoints {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--blanco);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(61, 93, 145, 0.08);
+}
+
+.tabla-endpoints th {
+  padding: 14px 16px;
+  text-align: left;
+  background: var(--vino);
+  color: var(--rosa-claro);
+  font-size: 0.95rem;
+}
+
+.tabla-endpoints td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--borde);
+  vertical-align: middle;
+}
+
+.tabla-endpoints tbody tr:nth-child(even) {
+  background: #FBF8F8;
+}
+
+.tabla-endpoints tbody tr:hover {
+  background: var(--rosa-claro);
+}
+
+/* La columna de la ruta en letra de código */
+.tabla-endpoints td:nth-child(2) {
+  font-family: Consolas, "Courier New", monospace;
+  color: var(--lapis);
+}
+
+/* Etiqueta de color de cada método */
+.metodo {
+  display: inline-block;
+  min-width: 70px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--blanco);
+}
+
+.get    { background: var(--azul); }
+.post   { background: var(--lapis); }
+.put    { background: var(--rosa); color: var(--vino); }
+.delete { background: var(--vino); }
+
+/* Rutas que piden token */
+.protegida {
+  color: var(--vino);
+  font-weight: 700;
+}
+
+.protegida::before {
+  content: "🔒 ";
+}
+
+/* ---------- 7. Equipo ---------- */
+.equipo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+.integrante {
+  padding: 20px;
+  background: var(--blanco);
+  border: 1px solid var(--borde);
+  border-top: 5px solid var(--azul);
+  border-radius: 12px;
+}
+
+.integrante h3 {
+  margin: 0 0 6px;
+  font-size: 1.05rem;
+  color: var(--texto);
+}
+
+.integrante p {
+  margin: 0;
+  color: var(--texto-suave);
+}
+
+.ana      { border-top-color: var(--rosa); }
+.raymundo { border-top-color: var(--azul); }
+.jorge    { border-top-color: var(--lapis); }
+.maren    { border-top-color: var(--vino); }
+
+/* ---------- 8. Pie de página ---------- */
+.pie {
+  margin-top: 56px;
+  padding: 24px;
+  text-align: center;
+  background: var(--vino);
+  color: var(--rosa-claro);
+  font-size: 0.9rem;
+}
+
+/* ---------- 9. Celular (pantallas chicas) ---------- */
+@media (max-width: 700px) {
+  .encabezado {
+    flex-wrap: wrap;
+    padding: 12px 16px;
+  }
+
+  .estado-api {
+    margin-left: 0;
+  }
+
+  .portada {
+    padding: 48px 16px;
+  }
+
+  .titulo {
+    font-size: 1.9rem;
+  }
+
+  .seccion {
+    padding: 36px 16px 8px;
+  }
+
+  /* La tabla se desliza de lado en vez de romperse */
+  .tabla-endpoints {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+}
