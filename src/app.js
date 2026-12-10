@@ -6,12 +6,16 @@ import { rutaNoEncontrada, manejadorErrores } from "./middlewares/errores.js";
 import { verificarToken } from "./middlewares/auth.js";
 import ejemploRoutes from "./routes/ejemplo.routes.js";
 
+// Rutas del catálogo
+import categoriasRoutes from "./routes/categorias.routes.js";
+import productosRoutes from "./routes/productos.routes.js";
+
 const app = express();
 
 // Middlewares generales
-app.use(cors());          // Permite que otras aplicaciones consuman la API
-app.use(express.json());  // Permite leer el JSON que llega en las peticiones
-app.use(express.static("public")); // Muestra la página de inicio
+app.use(cors());
+app.use(express.json());
+app.use(express.static("public"));
 
 // Información de la API
 app.get("/api/v1", (req, res) => {
@@ -21,15 +25,22 @@ app.get("/api/v1", (req, res) => {
   });
 });
 
-// Ruta protegida de prueba (solo entra quien tenga token)
+// Ruta protegida de prueba
 app.get("/api/v1/prueba-token", verificarToken, (req, res) => {
-  res.json({ mensaje: "¡Pasaste! Tu token es válido", usuario: req.usuario });
+  res.json({
+    mensaje: "¡Pasaste! Tu token es válido",
+    usuario: req.usuario
+  });
 });
 
 // Rutas del servicio
 app.use("/api/v1/ejemplo", ejemploRoutes);
 
-// Manejo de errores (siempre al final, después de todas las rutas)
+// Rutas de categorías y productos
+app.use("/api/v1/categorias", categoriasRoutes);
+app.use("/api/v1/productos", productosRoutes);
+
+// Manejo de errores
 app.use(rutaNoEncontrada);
 app.use(manejadorErrores);
 
