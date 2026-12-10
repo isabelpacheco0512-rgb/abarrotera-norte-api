@@ -11,9 +11,10 @@ const app = express();
 // Middlewares generales
 app.use(cors());          // Permite que otras aplicaciones consuman la API
 app.use(express.json());  // Permite leer el JSON que llega en las peticiones
+app.use(express.static("public")); // Muestra la página de inicio
 
-// Ruta de prueba
-app.get("/", (req, res) => {
+// Información de la API
+app.get("/api/v1", (req, res) => {
   res.json({
     mensaje: "API de Abarrotera del Norte funcionando",
     version: "1.0.0"
