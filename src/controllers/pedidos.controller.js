@@ -29,6 +29,12 @@ function agruparCantidades(productos) {
   return cantidades;
 }
 
+// Lee el id de la ruta (/pedidos/:id) y revisa que sea un número válido
+function leerId(req) {
+  const id = Number(req.params.id);
+  return Number.isInteger(id) && id > 0 ? id : null;
+}
+
 // ---------- POST /api/v1/pedidos ----------
 // Crea un pedido: revisa stock, guarda el pedido y su detalle,
 // y descuenta el inventario. Todo dentro de una transacción.
@@ -114,16 +120,213 @@ export async function crearPedido(req, res) {
   }
 }
 
-// ---------- Las demás acciones (siguientes pasos) ----------
-
+// ---------- GET /api/v1/pedidos/:id ----------
+// Muestra un pedido con la lista de sus productos
 export async function obtenerPedido(req, res) {
-  res.status(501).json({ mensaje: `Consultar pedido ${req.params.id}: en construcción` });
+  const id = leerId(req);
+  if (!id) {
+    return res.status(400).json({ error: "El id del pedido debe ser un número entero positivo" });
+  }
+
+  // 1. Busca el pedido
+  const { rows: [pedido] } = await pool.query(
+    "SELECT id, usuario_id, fecha, estado, total FROM pedidos WHERE id = $1",
+    [id]
+  );
+  if (!pedido) {
+    return res.status(404).json({ error: "Pedido no encontrado" });
+  }
+
+  // 2. Busca sus productos (con el nombre de cada uno y su subtotal)
+  const { rows: productos } = await pool.query(
+    `SELECT d.producto_id, p.nombre, d.cantidad, d.precio_unitario,
+            d.cantidad * d.precio_unitario AS subtotal
+     FROM detalle_pedido d
+     JOIN productos p ON p.id = d.producto_id
+     WHERE d.pedido_id = $1
+     ORDER BY d.id`,
+    [id]
+  );
+
+  res.json({ ...pedido, productos });
 }
 
+// ---------- PUT /api/v1/pedidos/:id ----------
+// Cambia los productos de un pedido que todavía no se despacha.
+// Ajusta el inventario con la diferencia: si piden más, se descuenta;
+// si piden menos, lo que sobra regresa al inventario.
 export async function modificarPedido(req, res) {
-  res.status(501).json({ mensaje: `Modificar pedido ${req.params.id}: en construcción` });
+  const id = leerId(req);
+  if (!id) {
+    return res.status(400).json({ error: "El id del pedido debe ser un número entero positivo" });
+  }
+
+  const { productos } = req.body ?? {};
+  const error = validarProductos(productos);
+  if (error) {
+    return res.status(400).json({ error });
+  }
+
+  const nuevas = agruparCantidades(productos);
+
+  const cliente = await pool.connect();
+  try {
+    await cliente.query("BEGIN");
+
+    // 1. Busca el pedido y lo aparta
+    const { rows: [pedido] } = await cliente.query(
+      "SELECT id, estado FROM pedidos WHERE id = $1 FOR UPDATE",
+      [id]
+    );
+    if (!pedido) {
+      await cliente.query("ROLLBACK");
+      return res.status(404).json({ error: "Pedido no encontrado" });
+    }
+
+    // 2. Solo se modifica si todavía no sale del almacén
+    if (pedido.estado !== "pendiente") {
+      await cliente.query("ROLLBACK");
+      return res.status(409).json({ error: `No se puede modificar un pedido ${pedido.estado}` });
+    }
+
+    // 3. Lo que tenía el pedido antes del cambio
+    const { rows: detalleAnterior } = await cliente.query(
+      "SELECT producto_id, cantidad FROM detalle_pedido WHERE pedido_id = $1",
+      [id]
+    );
+    const anteriores = agruparCantidades(detalleAnterior);
+
+    // 4. Aparta todos los productos involucrados (los de antes y los nuevos)
+    const ids = [...new Set([...anteriores.keys(), ...nuevas.keys()])];
+    const { rows: encontrados } = await cliente.query(
+      "SELECT id, nombre, precio, stock FROM productos WHERE id = ANY($1) FOR UPDATE",
+      [ids]
+    );
+
+    const noExisten = [...nuevas.keys()].filter(pid => !encontrados.some(p => p.id === pid));
+    if (noExisten.length > 0) {
+      await cliente.query("ROLLBACK");
+      return res.status(404).json({ error: "Producto no encontrado", productos: noExisten });
+    }
+
+    // 5. ¿Alcanza el stock para lo que se agrega?
+    //    (lo que ya tenía apartado el pedido cuenta como suyo)
+    const diferencia = p => (nuevas.get(p.id) || 0) - (anteriores.get(p.id) || 0);
+
+    const sinStock = encontrados.filter(p => diferencia(p) > p.stock);
+    if (sinStock.length > 0) {
+      await cliente.query("ROLLBACK");
+      return res.status(409).json({
+        error: "No hay existencias suficientes",
+        productos: sinStock.map(p => ({
+          producto_id: p.id,
+          nombre: p.nombre,
+          disponibles: p.stock + (anteriores.get(p.id) || 0),
+          solicitados: nuevas.get(p.id)
+        }))
+      });
+    }
+
+    // 6. Ajusta el inventario: resta lo que se agregó y regresa lo que se quitó
+    for (const p of encontrados) {
+      if (diferencia(p) !== 0) {
+        await cliente.query(
+          "UPDATE productos SET stock = stock - $1 WHERE id = $2",
+          [diferencia(p), p.id]
+        );
+      }
+    }
+
+    // 7. Cambia el detalle viejo por el nuevo y calcula el total
+    await cliente.query("DELETE FROM detalle_pedido WHERE pedido_id = $1", [id]);
+
+    let total = 0;
+    for (const p of encontrados) {
+      const cantidad = nuevas.get(p.id);
+      if (!cantidad) continue; // Este producto ya no está en el pedido
+      total += Number(p.precio) * cantidad;
+      await cliente.query(
+        `INSERT INTO detalle_pedido (pedido_id, producto_id, cantidad, precio_unitario)
+         VALUES ($1, $2, $3, $4)`,
+        [id, p.id, cantidad, p.precio]
+      );
+    }
+
+    // 8. Guarda el nuevo total
+    const { rows: [actualizado] } = await cliente.query(
+      `UPDATE pedidos SET total = $1 WHERE id = $2
+       RETURNING id, usuario_id, fecha, estado, total`,
+      [total.toFixed(2), id]
+    );
+
+    await cliente.query("COMMIT");
+    res.json({ mensaje: "Pedido modificado", pedido: actualizado });
+  } catch (err) {
+    await cliente.query("ROLLBACK");
+    throw err;
+  } finally {
+    cliente.release();
+  }
 }
 
+// ---------- DELETE /api/v1/pedidos/:id ----------
+// Cancela un pedido y regresa sus productos al inventario.
+// No se borra de la base: se marca como "cancelado" para guardar el historial.
 export async function cancelarPedido(req, res) {
-  res.status(501).json({ mensaje: `Cancelar pedido ${req.params.id}: en construcción` });
+  const id = leerId(req);
+  if (!id) {
+    return res.status(400).json({ error: "El id del pedido debe ser un número entero positivo" });
+  }
+
+  const cliente = await pool.connect();
+  try {
+    await cliente.query("BEGIN");
+
+    // 1. Busca el pedido y lo aparta
+    const { rows: [pedido] } = await cliente.query(
+      "SELECT id, estado FROM pedidos WHERE id = $1 FOR UPDATE",
+      [id]
+    );
+    if (!pedido) {
+      await cliente.query("ROLLBACK");
+      return res.status(404).json({ error: "Pedido no encontrado" });
+    }
+
+    // 2. Solo se cancela un pedido pendiente
+    if (pedido.estado !== "pendiente") {
+      await cliente.query("ROLLBACK");
+      return res.status(409).json({ error: `No se puede cancelar un pedido ${pedido.estado}` });
+    }
+
+    // 3. Regresa al inventario cada producto del pedido
+    const { rows: detalle } = await cliente.query(
+      "SELECT producto_id, cantidad FROM detalle_pedido WHERE pedido_id = $1",
+      [id]
+    );
+    for (const { producto_id, cantidad } of detalle) {
+      await cliente.query(
+        "UPDATE productos SET stock = stock + $1 WHERE id = $2",
+        [cantidad, producto_id]
+      );
+    }
+
+    // 4. Marca el pedido como cancelado
+    const { rows: [cancelado] } = await cliente.query(
+      `UPDATE pedidos SET estado = 'cancelado' WHERE id = $1
+       RETURNING id, usuario_id, fecha, estado, total`,
+      [id]
+    );
+
+    await cliente.query("COMMIT");
+    res.json({
+      mensaje: "Pedido cancelado y existencias regresadas al inventario",
+      pedido: cancelado,
+      productos_regresados: detalle
+    });
+  } catch (err) {
+    await cliente.query("ROLLBACK");
+    throw err;
+  } finally {
+    cliente.release();
+  }
 }
