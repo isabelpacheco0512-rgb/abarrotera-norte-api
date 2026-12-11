@@ -11,6 +11,9 @@ import authRoutes from "./routes/auth.routes.js";
 import categoriasRoutes from "./routes/categorias.routes.js";
 import productosRoutes from "./routes/productos.routes.js";
 
+// Rutas de pedidos
+import pedidosRoutes from "./routes/pedidos.js";
+
 const app = express();
 
 // Middlewares generales
@@ -41,6 +44,9 @@ app.use("/api/v1/ejemplo", ejemploRoutes);
 // Rutas de categorías y productos
 app.use("/api/v1/categorias", categoriasRoutes);
 app.use("/api/v1/productos", productosRoutes);
+
+// Rutas de pedidos
+app.use("/api/v1/pedidos", pedidosRoutes);
 
 // Manejo de errores
 app.use(rutaNoEncontrada);
