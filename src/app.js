@@ -5,6 +5,7 @@ import { probarConexion } from "./db/pool.js";
 import { rutaNoEncontrada, manejadorErrores } from "./middlewares/errores.js";
 import { verificarToken } from "./middlewares/auth.js";
 import ejemploRoutes from "./routes/ejemplo.routes.js";
+import authRoutes from "./routes/auth.routes.js";
 
 // Rutas del catálogo
 import categoriasRoutes from "./routes/categorias.routes.js";
@@ -34,6 +35,7 @@ app.get("/api/v1/prueba-token", verificarToken, (req, res) => {
 });
 
 // Rutas del servicio
+app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/ejemplo", ejemploRoutes);
 
 // Rutas de categorías y productos
